@@ -1,16 +1,22 @@
+version: "3.8"
+
 services:
   expo-app:
-    build: .
-    container_name: praktikum_modul3_reactnative
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app-web_expo
+    restart: unless-stopped
+    working_dir: /app
     ports:
-      - "8081:8081"
-      - "19000:19000"
-      - "19006:19006"
+      - "8081:8081"   # Metro bundler
+      - "19000:19000" # Expo Go
+      - "19006:19006" # Expo Web
     volumes:
       - .:/app
       - /app/node_modules
     environment:
-      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
-      - REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
-      - CI=false
-    command: npx expo start --tunnel
+      EXPO_DEVTOOLS_LISTEN_ADDRESS: 0.0.0.0
+      REACT_NATIVE_PACKAGER_HOSTNAME: 0.0.0.0
+      CI: "false"
+    command: ["npx", "expo", "start", "--tunnel"]
