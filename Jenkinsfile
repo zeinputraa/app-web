@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = 'abdieeuh/praktikum_modul3_reactnative'
-        CONTAINER_NAME = 'praktikum_modul3_reactnative'
+        IMAGE_NAME = 'zeinputraa/app-web'
+        CONTAINER_NAME = 'app-web_expo'
     }
 
     stages {
@@ -33,6 +33,9 @@ pipeline {
             steps {
                 echo '🚀 Build dan Deploy dengan Docker Compose...'
                 sh '''
+                    # Install dependencies first
+                    npm install --legacy-peer-deps
+                    
                     # Build dengan retry mechanism
                     MAX_RETRIES=3
                     RETRY_COUNT=0
@@ -49,6 +52,8 @@ pipeline {
                                 echo "⚠️ Build failed, cleaning and retrying..."
                                 docker compose down
                                 docker system prune -f
+                                # Clear npm cache juga
+                                npm cache clean --force
                                 sleep 5
                             else
                                 echo "❌ Build failed after $MAX_RETRIES attempts"
@@ -84,19 +89,24 @@ pipeline {
     post {
         success {
             echo '''
-╔═══════════════════════════════════════╗
-║      ✅ DEPLOYMENT BERHASIL! ✅       ║
-╠═══════════════════════════════════════╣
-║                                       ║
-║  🌐 Akses Aplikasi:                  ║
-║     http://localhost:8081            ║
-║     http://localhost:19000           ║
-║     http://localhost:19006           ║
-║                                       ║
-║  📱 Scan QR di localhost:19000       ║
-║     dengan Expo Go app               ║
-║                                       ║
-╚═══════════════════════════════════════╝
+╔═══════════════════════════════════════════════════════╗
+║              ✅ DEPLOYMENT BERHASIL! ✅               ║
+╠═══════════════════════════════════════════════════════╣
+║                                                       ║
+║  🌐 Akses Aplikasi:                                  ║
+║     • Metro Bundler: http://localhost:8081           ║
+║     • Expo App:     http://localhost:19000          ║
+║     • Web Browser:  http://localhost:19006          ║
+║                                                       ║
+║  📱 Development:                                     ║
+║     • Scan QR di terminal atau localhost:19000       ║
+║     • Gunakan Expo Go di Android/iOS                ║
+║     • Web development di localhost:19006             ║
+║                                                       ║
+║  🔍 Logs:                                           ║
+║     docker compose logs -f app-web_expo              ║
+║                                                       ║
+╚═══════════════════════════════════════════════════════╝
 '''
         }
         failure {
